@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Finance — Personal tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <div class="header-top">
+          <div>
+            <h1 class="logo">Finance</h1>
+            <p class="tagline">Accounts, transactions, and monthly insights</p>
+          </div>
+          <label class="period-label">
+            <span class="period-label-text">Month</span>
+            <input type="month" id="period-month" class="period-month" />
+          </label>
+        </div>
+        <nav class="tabs" role="tablist" aria-label="Main">
+          <button type="button" class="tab active" role="tab" aria-selected="true" data-view="dashboard">
+            Dashboard
+          </button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-view="transactions">
+            Transactions
+          </button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-view="accounts">Accounts</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-view="settings">Data</button>
+        </nav>
+      </header>
+
+      <main class="main">
+        <!-- Dashboard -->
+        <div id="view-dashboard" class="view" role="tabpanel">
+          <section class="card dashboard">
+            <h2 class="section-title">Monthly summary</h2>
+            <p class="dashboard-period" id="dashboard-period"></p>
+            <div class="dashboard-grid">
+              <div class="stat">
+                <span class="stat-label">Income</span>
+                <span class="stat-value stat-income" id="stat-income">—</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Expenses</span>
+                <span class="stat-value stat-expense" id="stat-expense">—</span>
+              </div>
+              <div class="stat stat-wide">
+                <span class="stat-label">Net</span>
+                <span class="stat-value" id="stat-net">—</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 class="section-title">Top spending</h2>
+            <p class="help-text">Expense categories for this month</p>
+            <div id="top-categories" class="top-categories"></div>
+            <div id="top-categories-empty" class="empty-inline hidden">No expenses with a category this month.</div>
+          </section>
+
+          <section class="card">
+            <h2 class="section-title">Account balances</h2>
+            <p class="help-text">Includes opening balance and all transactions</p>
+            <ul id="balance-list" class="balance-list"></ul>
+          </section>
+        </div>
+
+        <!-- Transactions -->
+        <div id="view-transactions" class="view hidden" role="tabpanel" hidden>
+          <section class="card">
+            <h2 class="section-title">Add or edit transaction</h2>
+            <form id="transaction-form" class="form" novalidate>
+              <input type="hidden" id="edit-id" value="" />
+              <div class="form-row">
+                <label for="date">Date</label>
+                <input type="date" id="date" required />
+              </div>
+              <div class="form-row">
+                <label for="type">Type</label>
+                <select id="type" required>
+                  <option value="expense">Expense</option>
+                  <option value="income">Income</option>
+                  <option value="transfer">Transfer</option>
+                </select>
+              </div>
+              <div class="form-row" id="row-account">
+                <label for="account-id">Account</label>
+                <select id="account-id" required></select>
+              </div>
+              <div class="form-row hidden" id="row-transfer">
+                <label for="from-account-id">From account</label>
+                <select id="from-account-id"></select>
+              </div>
+              <div class="form-row hidden" id="row-transfer-to">
+                <label for="to-account-id">To account</label>
+                <select id="to-account-id"></select>
+              </div>
+              <div class="form-row" id="row-category">
+                <label for="category">Category</label>
+                <input
+                  type="text"
+                  id="category"
+                  list="category-datalist"
+                  maxlength="60"
+                  placeholder="Pick or type"
+                  autocomplete="off"
+                />
+                <datalist id="category-datalist"></datalist>
+              </div>
+              <div class="form-row">
+                <label for="amount">Amount</label>
+                <input
+                  type="number"
+                  id="amount"
+                  min="0"
+                  step="0.01"
+                  inputmode="decimal"
+                  placeholder="0.00"
+                  required
+                />
+              </div>
+              <div class="form-row">
+                <label for="note">Note <span class="optional">(optional)</span></label>
+                <input type="text" id="note" maxlength="200" placeholder="e.g. Weekly shop" />
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="submit-btn">Save</button>
+                <button type="button" class="btn btn-ghost hidden" id="cancel-edit">Cancel edit</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="card">
+            <div class="list-header">
+              <h2 class="section-title">Transaction list</h2>
+            </div>
+            <div class="filters filters-grid">
+              <label class="filter-label">
+                Account
+                <select id="filter-account">
+                  <option value="">All accounts</option>
+                </select>
+              </label>
+              <label class="filter-label">
+                Category
+                <select id="filter-category">
+                  <option value="">All categories</option>
+                </select>
+              </label>
+              <label class="filter-label">
+                Type
+                <select id="filter-type">
+                  <option value="">All types</option>
+                  <option value="income">Income</option>
+                  <option value="expense">Expense</option>
+                  <option value="transfer">Transfer</option>
+                </select>
+              </label>
+            </div>
+            <div id="empty-state" class="empty-state hidden">
+              <p>No transactions match these filters.</p>
+              <p class="empty-hint">Change filters or add a transaction above.</p>
+            </div>
+            <ul id="transaction-list" class="transaction-list" aria-live="polite"></ul>
+          </section>
+        </div>
+
+        <!-- Accounts -->
+        <div id="view-accounts" class="view hidden" role="tabpanel" hidden>
+          <section class="card">
+            <h2 class="section-title">Add account</h2>
+            <form id="account-form" class="form form-inline">
+              <div class="form-row grow">
+                <label for="new-account-name">Name</label>
+                <input type="text" id="new-account-name" maxlength="80" required placeholder="e.g. Checking" />
+              </div>
+              <div class="form-row form-row-narrow">
+                <label for="new-account-opening">Opening balance</label>
+                <input type="number" id="new-account-opening" step="0.01" value="0" />
+              </div>
+              <div class="form-actions form-actions-inline">
+                <button type="submit" class="btn btn-primary">Add</button>
+              </div>
+            </form>
+          </section>
+          <section class="card">
+            <h2 class="section-title">Your accounts</h2>
+            <ul id="accounts-list" class="accounts-list"></ul>
+            <div id="accounts-empty" class="empty-inline hidden">No accounts yet.</div>
+          </section>
+        </div>
+
+        <!-- Settings / Data -->
+        <div id="view-settings" class="view hidden" role="tabpanel" hidden>
+          <section class="card">
+            <h2 class="section-title">Backup &amp; restore</h2>
+            <p class="help-text">
+              Export a JSON file for safekeeping. Restore replaces all data in your database (or browser storage if the server is
+              off).
+            </p>
+            <div class="stack-btns">
+              <button type="button" class="btn btn-primary" id="btn-export">Download backup (JSON)</button>
+              <label class="btn btn-ghost file-label">
+                Restore from file
+                <input type="file" id="import-file" accept="application/json,.json" class="sr-only" />
+              </label>
+            </div>
+          </section>
+          <section class="card">
+            <h2 class="section-title">Categories</h2>
+            <p class="help-text">Rename updates all transactions using that name. Merge moves them to Other.</p>
+            <ul id="categories-manage-list" class="manage-list"></ul>
+            <div id="categories-manage-empty" class="empty-inline hidden">No custom categories yet.</div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <p id="storage-note">Loading storage…</p>
+        <p class="footer-hint">Export a JSON backup from the Data tab anytime.</p>
+      </footer>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
